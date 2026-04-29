@@ -6,6 +6,12 @@
 import pygame
 import random
 import os
+import sys
+
+# 添加项目根目录到路径
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from utils.font_utils import get_chinese_font
 
 
 class Station:
@@ -141,13 +147,13 @@ class Station:
         )
         
         # 绘制站点名称
-        font = pygame.font.Font(None, settings.FONT_SIZE)
+        font = get_chinese_font(settings.FONT_SIZE)
         text_surface = font.render(self.name, True, settings.BLACK)
         text_rect = text_surface.get_rect(center=(self.x, self.y + settings.STATION_RADIUS + 15))
         screen.blit(text_surface, text_rect)
         
         # 绘制等待乘客数量
-        count_font = pygame.font.Font(None, settings.SMALL_FONT_SIZE)
+        count_font = get_chinese_font(settings.SMALL_FONT_SIZE)
         count_text = f"等待: {len(self.waiting_passengers)}"
         count_surface = count_font.render(count_text, True, settings.DARK_GRAY)
         count_rect = count_surface.get_rect(center=(self.x, self.y + settings.STATION_RADIUS + 30))

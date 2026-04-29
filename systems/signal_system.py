@@ -5,6 +5,12 @@
 
 import pygame
 import os
+import sys
+
+# 添加项目根目录到路径
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from utils.font_utils import get_chinese_font
 
 
 class SignalSystem:
@@ -156,7 +162,7 @@ class SignalSystem:
                     pygame.draw.circle(screen, (0, 0, 0), (signal_x, signal_y), 8, 2)
             
             # 绘制信号标签
-            font = pygame.font.Font(None, 14)
+            font = get_chinese_font(14)
             label = "绿灯" if is_green else "红灯"
             text_surface = font.render(label, True, (0, 0, 0))
             text_rect = text_surface.get_rect(center=(signal_x, signal_y + 15))

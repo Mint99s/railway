@@ -6,6 +6,12 @@
 import pygame
 import math
 import os
+import sys
+
+# 添加项目根目录到路径
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from utils.font_utils import get_chinese_font
 
 
 class Train:
@@ -304,7 +310,7 @@ class Train:
         
         # 如果停靠中，显示停靠时间
         if self.is_stopped and self.stop_time > 0:
-            stop_font = pygame.font.Font(None, settings.SMALL_FONT_SIZE)
+            stop_font = get_chinese_font(settings.SMALL_FONT_SIZE)
             stop_text = f"停靠: {self.stop_time:.1f}s"
             stop_surface = stop_font.render(stop_text, True, settings.RED)
             stop_rect = stop_surface.get_rect(center=(self.x, self.y - 25))
