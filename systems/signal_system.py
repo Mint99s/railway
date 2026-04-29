@@ -18,6 +18,9 @@ class SignalSystem:
         # 默认所有信号都是绿灯
         self.default_green = True
         
+        # 全局信号状态（用于切换所有信号）
+        self._global_green = True
+        
         # 加载图片
         self.green_image = None
         self.red_image = None
@@ -45,6 +48,26 @@ class SignalSystem:
     def reset(self):
         """重置信号系统"""
         self.signals.clear()
+        self._global_green = True
+    
+    def init_for_stations(self, stations):
+        """
+        为站点初始化信号状态 - 随机设置一些红灯增加挑战性
+        
+        参数:
+            stations: 站点列表
+        """
+        import random
+        # 随机选择1/3的站点设置为红灯
+        num_red = max(1, len(stations) // 3)
+        red_stations = random.sample(stations, num_red)
+        
+        for station in red_stations:
+            self.signals[station.station_id] = False  # 红灯
+    
+    def get_global_state(self):
+        """获取全局信号状态"""
+        return self._global_green
     
     def set_signal(self, station, is_green):
         """

@@ -166,6 +166,10 @@ class ScoreSystem:
         """获取拥挤抱怨次数"""
         return self.crowd_complaints
     
+    def get_dispatch_bonuses(self):
+        """获取发车奖励次数"""
+        return self.dispatch_bonuses
+    
     def get_game_duration(self):
         """获取游戏时长（秒）"""
         return self.game_duration

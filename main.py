@@ -92,6 +92,9 @@ class MetroSimulatorGame:
             self.stations[i].next_station = self.stations[next_idx]
             self.stations[i].prev_station = self.stations[prev_idx]
         
+        # 初始化信号系统 - 随机设置一些红灯增加挑战性
+        self.signal_system.init_for_stations(self.stations)
+        
         # 创建初始列车
         for i in range(level_config["initial_trains"]):
             start_station = self.stations[i % len(self.stations)]
@@ -209,11 +212,19 @@ class MetroSimulatorGame:
                 if station:
                     # 乘客上下车
                     self._handle_passenger_exchange(train, station)
-                    
+        
+        # 检查停靠中的列车是否可以发车
+        for train in self.trains:
+            if train.is_stopped and train.current_station:
+                # 检查是否已经完成停靠
+                if train.stop_time >= train.max_stop_time:
                     # 检查信号
-                    if not self.signal_system.is_signal_green(train, station):
-                        train.stop()
-                        self.score_system.add_delay_penalty(1)  # 延误惩罚
+                    if self.signal_system.is_signal_green(train, train.current_station):
+                        # 信号绿灯，可以发车
+                        train.depart()
+                    else:
+                        # 信号红灯，继续等待并增加延误
+                        self.score_system.add_delay_penalty(dt / 60)  # 按秒计算延误
         
         # 生成乘客
         self._generate_passengers(dt)
@@ -280,9 +291,6 @@ class MetroSimulatorGame:
         
         # 更新列车拥挤度
         train.update_crowd_level()
-        
-        # 重置列车到达状态
-        train.depart()
     
     def _check_game_over(self):
         """检查游戏结束条件"""
@@ -335,7 +343,9 @@ class MetroSimulatorGame:
                 self.score_system,
                 self.game_state,
                 self.current_level,
-                self.game_time
+                self.game_time,
+                self.signal_system,
+                self.stations
             )
         
         # 更新显示

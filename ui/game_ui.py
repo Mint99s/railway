@@ -33,18 +33,76 @@ class GameUI:
     
     def _init_fonts(self):
         """初始化字体"""
+        # 尝试多种中文字体
+        font_paths = [
+            "C:/Windows/Fonts/simhei.ttf",      # 黑体
+            "C:/Windows/Fonts/msyh.ttc",        # 微软雅黑
+            "C:/Windows/Fonts/simsun.ttc",      # 宋体
+            "C:/Windows/Fonts/msyhbd.ttc",      # 微软雅黑粗体
+        ]
+        
+        # 尝试使用SysFont查找中文字体
+        self.title_font = None
+        self.large_font = None
+        self.medium_font = None
+        self.small_font = None
+        
+        # 方法1: 尝试pygame.font.SysFont
         try:
-            # 尝试使用系统中文字体
-            self.title_font = pygame.font.Font("C:/Windows/Fonts/simhei.ttf", 48)
-            self.large_font = pygame.font.Font("C:/Windows/Fonts/simhei.ttf", 32)
-            self.medium_font = pygame.font.Font("C:/Windows/Fonts/simhei.ttf", 24)
-            self.small_font = pygame.font.Font("C:/Windows/Fonts/simhei.ttf", 16)
+            # 尝试常见的中文字体名称
+            chinese_font_names = [
+                "simhei", "msyh", "simsun", "microsoftyahei",
+                "SimHei", "Microsoft YaHei", "SimSun"
+            ]
+            
+            for font_name in chinese_font_names:
+                try:
+                    self.title_font = pygame.font.SysFont(font_name, 48)
+                    self.large_font = pygame.font.SysFont(font_name, 32)
+                    self.medium_font = pygame.font.SysFont(font_name, 24)
+                    self.small_font = pygame.font.SysFont(font_name, 16)
+                    
+                    # 测试字体是否能渲染中文
+                    test_surface = self.medium_font.render("测试", True, (0, 0, 0))
+                    if test_surface.get_width() > 0:
+                        print(f"成功加载字体: {font_name}")
+                        break
+                except:
+                    continue
         except:
-            # 如果失败，使用默认字体
+            pass
+        
+        # 方法2: 如果SysFont失败，尝试直接加载字体文件
+        if self.title_font is None or self._is_font_broken(self.title_font):
+            for font_path in font_paths:
+                if os.path.exists(font_path):
+                    try:
+                        self.title_font = pygame.font.Font(font_path, 48)
+                        self.large_font = pygame.font.Font(font_path, 32)
+                        self.medium_font = pygame.font.Font(font_path, 24)
+                        self.small_font = pygame.font.Font(font_path, 16)
+                        print(f"成功加载字体文件: {font_path}")
+                        break
+                    except:
+                        continue
+        
+        # 方法3: 最后的回退方案
+        if self.title_font is None or self._is_font_broken(self.title_font):
+            print("警告: 未找到中文字体，使用默认字体（可能显示乱码）")
             self.title_font = pygame.font.Font(None, 48)
             self.large_font = pygame.font.Font(None, 32)
             self.medium_font = pygame.font.Font(None, 24)
             self.small_font = pygame.font.Font(None, 16)
+    
+    def _is_font_broken(self, font):
+        """检查字体是否无法正确渲染中文"""
+        try:
+            # 测试渲染中文字符
+            test_surface = font.render("地铁", True, (0, 0, 0))
+            # 如果渲染宽度太小，说明字体可能不支持中文
+            return test_surface.get_width() < 10
+        except:
+            return True
     
     def _load_button_image(self):
         """加载按钮图片"""
@@ -211,7 +269,7 @@ class GameUI:
             )
             self.screen.blit(tip_surface, tip_rect)
     
-    def render_game_ui(self, score_system, game_state, current_level, game_time):
+    def render_game_ui(self, score_system, game_state, current_level, game_time, signal_system=None, stations=None):
         """
         渲染游戏UI
         
@@ -220,11 +278,13 @@ class GameUI:
             game_state: 游戏状态
             current_level: 当前关卡
             game_time: 游戏时间（秒）
+            signal_system: 信号系统（可选）
+            stations: 站点列表（可选）
         """
         self.clear_buttons()
         
         # 顶部信息栏
-        self._render_top_bar(score_system, current_level, game_time)
+        self._render_top_bar(score_system, current_level, game_time, signal_system, stations)
         
         # 根据游戏状态渲染不同内容
         if game_state == "paused":
@@ -235,7 +295,7 @@ class GameUI:
             # 游戏控制按钮
             self._render_control_buttons()
     
-    def _render_top_bar(self, score_system, current_level, game_time):
+    def _render_top_bar(self, score_system, current_level, game_time, signal_system=None, stations=None):
         """
         渲染顶部信息栏
         
@@ -243,9 +303,11 @@ class GameUI:
             score_system: 评分系统
             current_level: 当前关卡
             game_time: 游戏时间
+            signal_system: 信号系统（可选）
+            stations: 站点列表（可选）
         """
         # 背景
-        bar_height = 80
+        bar_height = 100  # 增加高度以显示更多信息
         bar_rect = pygame.Rect(0, 0, self.settings.WINDOW_WIDTH, bar_height)
         pygame.draw.rect(self.screen, self.settings.DARK_GRAY, bar_rect)
         pygame.draw.line(
@@ -266,22 +328,22 @@ class GameUI:
         seconds = int(game_time % 60)
         time_text = f"时间: {minutes:02d}:{seconds:02d}"
         time_surface = self.medium_font.render(time_text, True, self.settings.WHITE)
-        self.screen.blit(time_surface, (20, 45))
+        self.screen.blit(time_surface, (20, 50))
         
         # 分数
         score_text = f"分数: {score_system.get_score()}"
         score_surface = self.large_font.render(score_text, True, self.settings.GREEN)
-        self.screen.blit(score_surface, (250, 10))
+        self.screen.blit(score_surface, (220, 10))
         
         # 目标分数
         target_text = f"目标: {score_system.get_target_score()}"
         target_surface = self.medium_font.render(target_text, True, self.settings.YELLOW)
-        self.screen.blit(target_surface, (250, 45))
+        self.screen.blit(target_surface, (220, 50))
         
         # 进度条
-        progress_width = 200
+        progress_width = 180
         progress_height = 20
-        progress_x = 450
+        progress_x = 420
         progress_y = 25
         
         # 进度条背景
@@ -308,8 +370,16 @@ class GameUI:
             2
         )
         
+        # 进度百分比文本
+        progress_text = f"{int(progress_percentage * 100)}%"
+        progress_text_surface = self.small_font.render(progress_text, True, self.settings.WHITE)
+        progress_text_rect = progress_text_surface.get_rect(
+            center=(progress_x + progress_width // 2, progress_y + progress_height // 2)
+        )
+        self.screen.blit(progress_text_surface, progress_text_rect)
+        
         # 延误时间
-        delay_text = f"延误: {score_system.get_total_delay()}分钟"
+        delay_text = f"延误: {score_system.get_total_delay():.1f}分钟"
         delay_percentage = score_system.get_delay_percentage()
         
         if delay_percentage > 0.8:
@@ -320,24 +390,56 @@ class GameUI:
             delay_color = self.settings.WHITE
         
         delay_surface = self.medium_font.render(delay_text, True, delay_color)
-        self.screen.blit(delay_surface, (700, 25))
+        self.screen.blit(delay_surface, (630, 25))
         
         # 评级
         rating_text = f"评级: {score_system.get_rating()}"
         rating_surface = self.large_font.render(rating_text, True, score_system.get_rating_color())
-        self.screen.blit(rating_surface, (900, 10))
+        self.screen.blit(rating_surface, (800, 10))
         
         # 已服务乘客
         served_text = f"已服务: {score_system.get_passengers_served()}人"
         served_surface = self.medium_font.render(served_text, True, self.settings.WHITE)
-        self.screen.blit(served_surface, (900, 45))
+        self.screen.blit(served_surface, (800, 50))
+        
+        # 全局信号状态提示
+        if signal_system:
+            global_green = signal_system.get_global_state()
+            signal_hint_text = "提示: 点击'切换信号'按钮或管理红灯站点" if not global_green else "信号状态: 正常运行"
+            signal_hint_color = self.settings.YELLOW if not global_green else self.settings.GREEN
+            signal_hint_surface = self.small_font.render(signal_hint_text, True, signal_hint_color)
+            self.screen.blit(signal_hint_surface, (420, 55))
     
     def _render_control_buttons(self):
         """渲染控制按钮"""
+        # 按钮背景条
+        button_bar_height = 70
+        button_bar_y = self.settings.WINDOW_HEIGHT - button_bar_height
+        pygame.draw.rect(
+            self.screen,
+            self.settings.DARK_GRAY,
+            (0, button_bar_y, self.settings.WINDOW_WIDTH, button_bar_height)
+        )
+        pygame.draw.line(
+            self.screen,
+            self.settings.BLACK,
+            (0, button_bar_y),
+            (self.settings.WINDOW_WIDTH, button_bar_y),
+            2
+        )
+        
+        # 操作提示
+        hint_text = "操作提示: 点击信号灯可以发车，点击'切换信号'改变全局信号"
+        hint_surface = self.small_font.render(hint_text, True, self.settings.YELLOW)
+        self.screen.blit(hint_surface, (20, button_bar_y + 5))
+        
+        # 按钮Y位置
+        button_y = button_bar_y + 20
+        
         # 暂停按钮
         pause_button = self.create_button(
             self.settings.WINDOW_WIDTH - 170,
-            self.settings.WINDOW_HEIGHT - 60,
+            button_y,
             "暂停 (空格)",
             "pause"
         )
@@ -346,8 +448,8 @@ class GameUI:
         # 发车按钮
         dispatch_button = self.create_button(
             self.settings.WINDOW_WIDTH - 340,
-            self.settings.WINDOW_HEIGHT - 60,
-            "发车",
+            button_y,
+            "发车 (+30分)",
             "dispatch"
         )
         self.render_button(dispatch_button)
@@ -355,7 +457,7 @@ class GameUI:
         # 信号按钮
         signal_button = self.create_button(
             self.settings.WINDOW_WIDTH - 510,
-            self.settings.WINDOW_HEIGHT - 60,
+            button_y,
             "切换信号",
             "signal"
         )

@@ -51,16 +51,16 @@ class Settings:
         # 列车设置
         self.TRAIN_WIDTH = 60
         self.TRAIN_HEIGHT = 20
-        self.TRAIN_SPEED = 100  # 像素/秒
-        self.TRAIN_CAPACITY = 100  # 最大乘客数
-        self.TRAIN_STOP_TIME = 5  # 停靠时间（秒）
-        self.MAX_TRAINS = 8  # 最大列车数
+        self.TRAIN_SPEED = 80  # 像素/秒（降低速度增加挑战性）
+        self.TRAIN_CAPACITY = 30  # 最大乘客数（降低容量增加挑战性）
+        self.TRAIN_STOP_TIME = 8  # 停靠时间（秒）（增加停靠时间）
+        self.MAX_TRAINS = 6  # 最大列车数（减少最大列车数）
         
         # 乘客设置
         self.PASSENGER_RADIUS = 5
-        self.MAX_WAIT_TIME = 120  # 最大等待时间（秒）
-        self.PASSENGER_GROWTH_RATE = 0.5  # 每秒生成乘客的概率
-        self.MAX_WAITING_PASSENGERS = 30  # 每个站点最大等待乘客数
+        self.MAX_WAIT_TIME = 90  # 最大等待时间（秒）（减少等待时间增加抱怨）
+        self.PASSENGER_GROWTH_RATE = 1.5  # 每秒生成乘客的概率（增加乘客生成）
+        self.MAX_WAITING_PASSENGERS = 50  # 每个站点最大等待乘客数
         
         # 信号设置
         self.SIGNAL_RADIUS = 10
@@ -68,19 +68,19 @@ class Settings:
         self.SIGNAL_RED = self.RED
         
         # 评分设置
-        self.BASE_SCORE_PER_PASSENGER = 10
-        self.DELAY_PENALTY_PER_MINUTE = 50
-        self.CROWD_PENALTY = 20
-        self.COMPLAINT_PENALTY = 100
-        self.DISPATCH_BONUS = 50
+        self.BASE_SCORE_PER_PASSENGER = 5  # 降低单次得分
+        self.DELAY_PENALTY_PER_MINUTE = 100  # 增加延误惩罚
+        self.CROWD_PENALTY = 30  # 增加拥挤惩罚
+        self.COMPLAINT_PENALTY = 150  # 增加抱怨惩罚
+        self.DISPATCH_BONUS = 30  # 降低发车奖励
         
-        # 关卡配置
+        # 关卡配置（增加目标分数，降低初始列车）
         self.LEVELS = {
             1: {
                 "name": "新手教程",
-                "target_score": 500,
-                "max_delay_minutes": 10,
-                "initial_trains": 2,
+                "target_score": 800,
+                "max_delay_minutes": 8,
+                "initial_trains": 1,  # 降低初始列车数
                 "stations": [
                     {"name": "市中心", "x": 200, "y": 400, "color": self.RED},
                     {"name": "商业街", "x": 400, "y": 300, "color": self.BLUE},
@@ -90,9 +90,9 @@ class Settings:
             },
             2: {
                 "name": "初级挑战",
-                "target_score": 1000,
-                "max_delay_minutes": 15,
-                "initial_trains": 3,
+                "target_score": 1500,
+                "max_delay_minutes": 12,
+                "initial_trains": 2,
                 "stations": [
                     {"name": "火车站", "x": 150, "y": 400, "color": self.RED},
                     {"name": "市政府", "x": 350, "y": 250, "color": self.BLUE},
@@ -103,9 +103,9 @@ class Settings:
             },
             3: {
                 "name": "中级挑战",
-                "target_score": 2000,
-                "max_delay_minutes": 20,
-                "initial_trains": 4,
+                "target_score": 3000,
+                "max_delay_minutes": 15,
+                "initial_trains": 3,
                 "stations": [
                     {"name": "机场", "x": 100, "y": 200, "color": self.RED},
                     {"name": "会展中心", "x": 300, "y": 350, "color": self.BLUE},
